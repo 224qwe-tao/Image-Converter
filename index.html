@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Images & Zip to PDF</title>
+  <title>Images → PDF & Converter</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-container">
-    <h1>Images & Zip → PDF Converter</h1>
+    <h1>Images → PDF & Converter</h1>
 
     <div id="dropZone" class="drop-zone">
-      <p>Drag & drop JPG / PNG / WebP / ZIP files here</p>
+      <p>Drag & drop JPG / PNG / WebP files here</p>
       <p>or</p>
       <label class="file-label">
         Choose Files
@@ -19,13 +19,13 @@
           type="file"
           id="fileInput"
           multiple
-          accept=".jpg,.jpeg,.png,.webp,.zip,application/zip"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
         />
       </label>
     </div>
 
     <div class="info-panel">
-      <p><strong>Selected files:</strong></p>
+      <p><strong>Selected images:</strong></p>
       <ul id="fileList" class="file-list"></ul>
     </div>
 
@@ -67,7 +67,7 @@
 
     <div class="options-row secondary-row">
       <div class="option wide">
-        <label for="fileNameInput">Output file name</label>
+        <label for="fileNameInput">Output PDF file name</label>
         <input
           type="text"
           id="fileNameInput"
@@ -86,25 +86,40 @@
     <!-- Preview & reorder -->
     <div class="preview-panel">
       <p><strong>Image order & preview (before PDF):</strong></p>
-      <p class="preview-hint">
-        1️⃣ Drag / choose files ➜ 2️⃣ Thumbnails load automatically ➜
-        3️⃣ Reorder / remove images ➜ 4️⃣ Click “Convert to PDF”.
-      </p>
       <div id="thumbList" class="thumb-list"></div>
     </div>
 
-    <button id="convertBtn" class="primary-btn" disabled>
-      Convert to PDF
-    </button>
+    <div class="button-row">
+      <button id="convertBtn" class="primary-btn" disabled>
+        Convert to PDF
+      </button>
+      <button id="clearBtn" class="secondary-btn" disabled>
+        Clear All Images
+      </button>
+    </div>
+
+    <!-- Image Format Converter -->
+    <div class="convert-box">
+      <h2>Image Format Converter</h2>
+
+      <div class="convert-row">
+        <label for="convertFormat">Output format:</label>
+        <select id="convertFormat">
+          <option value="png">PNG</option>
+          <option value="jpeg">JPEG</option>
+          <option value="webp">WEBP</option>
+        </select>
+      </div>
+
+      <button id="convertImagesBtn" class="primary-btn" disabled>
+        Convert All Images
+      </button>
+
+      <div id="convertedList" class="converted-list"></div>
+    </div>
 
     <p id="status" class="status"></p>
   </div>
-
-  <!-- JSZip for reading ZIP files -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
-          integrity="sha512-12IKgXwYQcLOGuzIY2htjo+CtgnPsgrafZTmuFa56xUZ3CtzYdeI+cnN2YMxLfUIDryNw4BtRzjQp2l8fGvPfg=="
-          crossorigin="anonymous"
-          referrerpolicy="no-referrer"></script>
 
   <!-- jsPDF for creating PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"

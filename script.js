@@ -4,7 +4,10 @@ window.addEventListener("DOMContentLoaded", () => {
   const fileListEl = document.getElementById("fileList");
   const thumbListEl = document.getElementById("thumbList");
   const statusEl = document.getElementById("status");
+
   const convertBtn = document.getElementById("convertBtn");
+  const clearBtn = document.getElementById("clearBtn");
+
   const pageSizeSelect = document.getElementById("pageSize");
   const orientationSelect = document.getElementById("orientation");
   const marginInput = document.getElementById("marginInput");
@@ -12,34 +15,16 @@ window.addEventListener("DOMContentLoaded", () => {
   const fileNameInput = document.getElementById("fileNameInput");
   const autoRotateCheckbox = document.getElementById("autoRotate");
 
-  let selectedFiles = [];
+  const convertFormatSelect = document.getElementById("convertFormat");
+  const convertImagesBtn = document.getElementById("convertImagesBtn");
+  const convertedListEl = document.getElementById("convertedList");
+
   let imageEntries = []; // { name, blob, previewUrl? }
 
   // --- Helpers ---
 
   function setStatus(msg) {
     statusEl.textContent = msg;
-  }
-
-  function updateFileList() {
-    fileListEl.innerHTML = "";
-
-    if (!selectedFiles.length) {
-      const li = document.createElement("li");
-      li.textContent = "No files selected.";
-      fileListEl.appendChild(li);
-      convertBtn.disabled = true;
-      return;
-    }
-
-    selectedFiles.forEach((file) => {
-      const li = document.createElement("li");
-      li.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
-      fileListEl.appendChild(li);
-    });
-
-    // Enabled only when images are prepared
-    convertBtn.disabled = !imageEntries.length;
   }
 
   function isImageFile(name, type) {
@@ -51,6 +36,39 @@ window.addEventListener("DOMContentLoaded", () => {
       lower.endsWith(".png") ||
       lower.endsWith(".webp")
     );
+  }
+
+  function updateButtons() {
+    const has = imageEntries.length > 0;
+    convertBtn.disabled = !has;
+    clearBtn.disabled = !has;
+    convertImagesBtn.disabled = !has;
+  }
+
+  function updateFileList() {
+    fileListEl.innerHTML = "";
+
+    if (!imageEntries.length) {
+      const li = document.createElement("li");
+      li.textContent = "No images selected.";
+      fileListEl.appendChild(li);
+      updateButtons();
+      return;
+    }
+
+    imageEntries.forEach((entry) => {
+      const li = document.createElement("li");
+      const sizeKB =
+        entry.blob && typeof entry.blob.size === "number"
+          ? Math.round(entry.blob.size / 1024)
+          : null;
+      li.textContent = sizeKB
+        ? `${entry.name} (${sizeKB} KB)`
+        : entry.name;
+      fileListEl.appendChild(li);
+    });
+
+    updateButtons();
   }
 
   // Load a Blob as HTMLImageElement
@@ -68,72 +86,33 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Extract image blobs from images and zip files
-  async function extractImagesFromFiles(files) {
-    const images = [];
+  // Add new image files to existing list (append, not replace)
+  function handleFiles(files) {
+    const arr = Array.from(files);
+    let added = 0;
 
-    for (const file of files) {
-      const lowerName = file.name.toLowerCase();
-
-      if (isImageFile(file.name, file.type || "")) {
-        images.push({ name: file.name, blob: file });
-      } else if (lowerName.endsWith(".zip") || file.type === "application/zip") {
-        setStatus(`Reading ZIP: ${file.name} ...`);
-        try {
-          if (!window.JSZip) {
-            throw new Error("JSZip library is not loaded.");
-          }
-          const zip = await window.JSZip.loadAsync(file);
-          const zipFiles = zip.files;
-
-          for (const entryName in zipFiles) {
-            const entry = zipFiles[entryName];
-            if (entry.dir) continue;
-            if (!/\.(jpe?g|png|webp)$/i.test(entry.name)) continue;
-
-            const blob = await entry.async("blob");
-            images.push({ name: entry.name, blob });
-          }
-        } catch (err) {
-          console.error("Error reading ZIP:", file.name, err);
-
-          let msg =
-            "This ZIP file cannot be read in the browser.\n\n" +
-            "It may use a compression method or format that JSZip does not support, " +
-            "or it may not be a standard ZIP archive.\n\n" +
-            "Please unzip it on your computer and upload the image files directly.";
-
-          // Only mention encryption if the library explicitly says so
-          if (
-            err &&
-            typeof err.message === "string" &&
-            err.message.toLowerCase().includes("encrypted")
-          ) {
-            msg =
-              "This ZIP file appears to be encrypted / password-protected, " +
-              "and the browser cannot open encrypted ZIP files.\n\n" +
-              "Please remove the password or unzip it on your computer and upload the images directly.";
-          }
-
-          alert(msg + "\n\nFile: " + file.name);
-
-          // Skip this ZIP and continue with other files
-          continue;
-        }
-      } else {
-        // non-image, non-zip: ignore
+    arr.forEach((file) => {
+      if (!isImageFile(file.name, file.type || "")) {
+        return;
       }
+      imageEntries.push({ name: file.name, blob: file });
+      added++;
+    });
+
+    if (!added) {
+      if (!imageEntries.length) {
+        setStatus("No supported images found.");
+      } else {
+        setStatus("No new supported images found.");
+      }
+    } else {
+      setStatus(`Added ${added} image(s). You can reorder or remove them.`);
+      // Clear converted results when image set changes
+      convertedListEl.innerHTML = "";
     }
 
-    // Sort by file name (natural order)
-    images.sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, {
-        numeric: true,
-        sensitivity: "base",
-      })
-    );
-
-    return images;
+    renderThumbnails();
+    updateFileList();
   }
 
   // Render thumbnail list for current imageEntries (with reorder & remove buttons)
@@ -146,7 +125,7 @@ window.addEventListener("DOMContentLoaded", () => {
       emptyMsg.style.fontSize = "0.8rem";
       emptyMsg.style.color = "#6b7280";
       thumbListEl.appendChild(emptyMsg);
-      convertBtn.disabled = true;
+      updateButtons();
       return;
     }
 
@@ -196,7 +175,7 @@ window.addEventListener("DOMContentLoaded", () => {
       thumbListEl.appendChild(item);
     });
 
-    convertBtn.disabled = !imageEntries.length;
+    updateButtons();
   }
 
   // mm -> pt (jsPDF uses points)
@@ -356,54 +335,112 @@ window.addEventListener("DOMContentLoaded", () => {
     convertBtn.disabled = false;
   }
 
-  // --- Event handlers ---
+  // --- Image format converter ---
 
-  function clearImageEntries() {
+  // Convert a blob image to PNG/JPEG/WEBP
+  async function convertImage(entry, format) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        const img = await loadImageFromBlob(entry.blob);
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+
+        const quality = 0.92; // for JPEG/WEBP
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error("Failed to create blob"));
+              return;
+            }
+            const newName =
+              entry.name.replace(/\.[^.]+$/, "") + "." + (format === "jpeg" ? "jpg" : format);
+            resolve({ name: newName, blob });
+          },
+          "image/" + format,
+          quality
+        );
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  async function convertAllImages() {
+    if (!imageEntries.length) {
+      alert("No images to convert.");
+      return;
+    }
+
+    const format = convertFormatSelect.value;
+    convertedListEl.innerHTML = "Converting...";
+
+    const results = [];
+
+    for (const entry of imageEntries) {
+      try {
+        const c = await convertImage(entry, format);
+        results.push(c);
+      } catch (err) {
+        console.error("Error converting", entry.name, err);
+      }
+    }
+
+    convertedListEl.innerHTML = "";
+
+    if (!results.length) {
+      convertedListEl.textContent = "No images were converted.";
+      return;
+    }
+
+    results.forEach((result) => {
+      const url = URL.createObjectURL(result.blob);
+
+      const div = document.createElement("div");
+      div.className = "converted-item";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = result.name;
+
+      const link = document.createElement("a");
+      link.className = "download-link";
+      link.href = url;
+      link.download = result.name;
+      link.textContent = "Download";
+
+      div.appendChild(nameSpan);
+      div.appendChild(link);
+      convertedListEl.appendChild(div);
+    });
+  }
+
+  // --- Clear all images ---
+
+  function clearAllImages() {
+    // Revoke existing preview URLs
     imageEntries.forEach((entry) => {
       if (entry.previewUrl) {
         URL.revokeObjectURL(entry.previewUrl);
       }
     });
     imageEntries = [];
-  }
-
-  async function handleFiles(files) {
-    selectedFiles = Array.from(files);
-    clearImageEntries();
+    thumbListEl.innerHTML = "";
+    fileListEl.innerHTML = "";
+    convertedListEl.innerHTML = "";
+    setStatus("Cleared all images.");
     renderThumbnails();
     updateFileList();
-
-    if (!selectedFiles.length) {
-      setStatus("");
-      return;
-    }
-
-    try {
-      setStatus("Extracting images...");
-      const extracted = await extractImagesFromFiles(selectedFiles);
-
-      if (!extracted.length) {
-        setStatus("No images found in selected files or ZIPs.");
-        clearImageEntries();
-        renderThumbnails();
-        updateFileList();
-        return;
-      }
-
-      imageEntries = extracted;
-      setStatus("Images loaded. You can reorder or remove them, then click 'Convert to PDF'.");
-      renderThumbnails();
-      updateFileList();
-    } catch (err) {
-      console.error(err);
-      alert("An error occurred while loading images.");
-      setStatus("Error while loading images.");
-    }
   }
+
+  // --- Event listeners ---
 
   fileInput.addEventListener("change", (e) => {
     if (e.target.files && e.target.files.length > 0) {
-      handleFiles(e.target.files);
+      handleFiles(e.target.files);  // append
     }
   });
 
@@ -421,7 +458,7 @@ window.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     dropZone.classList.remove("drag-over");
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleFiles(e.dataTransfer.files);
+      handleFiles(e.dataTransfer.files); // append
     }
   });
 
@@ -438,6 +475,7 @@ window.addEventListener("DOMContentLoaded", () => {
       imageEntries[index - 1] = imageEntries[index];
       imageEntries[index] = tmp;
       renderThumbnails();
+      updateFileList();
     } else if (
       btn.classList.contains("move-down") &&
       index < imageEntries.length - 1
@@ -446,6 +484,7 @@ window.addEventListener("DOMContentLoaded", () => {
       imageEntries[index + 1] = imageEntries[index];
       imageEntries[index] = tmp;
       renderThumbnails();
+      updateFileList();
     } else if (btn.classList.contains("remove-image")) {
       const removed = imageEntries.splice(index, 1)[0];
       if (removed && removed.previewUrl) {
@@ -456,7 +495,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Convert button: directly create PDF with current order
+  // Convert to PDF
   convertBtn.addEventListener("click", async () => {
     if (!imageEntries.length) {
       alert("No images to convert. Please add some files first.");
@@ -470,6 +509,16 @@ window.addEventListener("DOMContentLoaded", () => {
       alert("An error occurred while creating the PDF.");
       convertBtn.disabled = false;
     }
+  });
+
+  // Convert images format
+  convertImagesBtn.addEventListener("click", () => {
+    convertAllImages();
+  });
+
+  // Clear all images
+  clearBtn.addEventListener("click", () => {
+    clearAllImages();
   });
 
   // Initial state

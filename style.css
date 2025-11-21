@@ -107,7 +107,7 @@ h1 {
   word-break: break-all;
 }
 
-/* Options (page size / orientation / margin / fit mode) */
+/* Options */
 
 .options-row {
   display: flex;
@@ -171,13 +171,6 @@ h1 {
 .preview-panel p {
   font-size: 0.9rem;
   color: #374151;
-}
-
-.preview-hint {
-  font-size: 0.8rem;
-  color: #6b7280;
-  margin-top: 2px;
-  margin-bottom: 6px;
 }
 
 .thumb-list {
@@ -252,22 +245,31 @@ h1 {
   background: #fca5a5;
 }
 
-/* Main button */
+/* Buttons row */
 
-.primary-btn {
-  width: 100%;
+.button-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.primary-btn,
+.secondary-btn {
+  flex: 1;
   padding: 10px 16px;
   border-radius: 999px;
   border: none;
   outline: none;
-  background: #22c55e;
-  color: #ffffff;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  margin-top: 10px;
   transition: background 0.15s ease, transform 0.1s ease,
     box-shadow 0.1s ease, opacity 0.1s ease;
+}
+
+.primary-btn {
+  background: #22c55e;
+  color: #ffffff;
   box-shadow: 0 10px 30px rgba(22, 163, 74, 0.35);
 }
 
@@ -282,6 +284,86 @@ h1 {
   background: #16a34a;
   transform: translateY(-1px);
   box-shadow: 0 12px 34px rgba(22, 163, 74, 0.4);
+}
+
+.secondary-btn {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.secondary-btn:disabled {
+  background: #d1d5db;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.secondary-btn:not(:disabled):hover {
+  background: #d4d4d8;
+  transform: translateY(-1px);
+}
+
+/* Image converter box */
+
+.convert-box {
+  margin-top: 20px;
+  padding: 16px;
+  background: #eef2ff;
+  border-radius: 12px;
+  border: 1px solid #c7d2fe;
+}
+
+.convert-box h2 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+  color: #1e40af;
+}
+
+.convert-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.convert-row label {
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.convert-row select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 0.9rem;
+  background: #ffffff;
+}
+
+.converted-list {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.converted-item {
+  background: white;
+  margin-bottom: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.download-link {
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.download-link:hover {
+  text-decoration: underline;
 }
 
 .status {
