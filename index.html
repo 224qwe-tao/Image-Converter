@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Images & Zip to PDF</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <h1>Images & Zip → PDF Converter</h1>
+
+    <div id="dropZone" class="drop-zone">
+      <p>Drag & drop JPG / PNG / WebP / ZIP files here</p>
+      <p>or</p>
+      <label class="file-label">
+        Choose Files
+        <input
+          type="file"
+          id="fileInput"
+          multiple
+          accept=".jpg,.jpeg,.png,.webp,.zip,application/zip"
+        />
+      </label>
+    </div>
+
+    <div class="info-panel">
+      <p><strong>Selected files:</strong></p>
+      <ul id="fileList" class="file-list"></ul>
+    </div>
+
+    <!-- PDF options -->
+    <div class="options-row">
+      <div class="option">
+        <label for="pageSize">Page size</label>
+        <select id="pageSize">
+          <option value="a4" selected>A4</option>
+          <option value="letter">Letter</option>
+        </select>
+      </div>
+      <div class="option">
+        <label for="orientation">Orientation</label>
+        <select id="orientation">
+          <option value="portrait" selected>Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+      <div class="option">
+        <label for="marginInput">Margins (mm)</label>
+        <input
+          type="number"
+          id="marginInput"
+          min="0"
+          max="50"
+          value="10"
+        />
+      </div>
+      <div class="option">
+        <label for="fitMode">Fit mode</label>
+        <select id="fitMode">
+          <option value="fitPage" selected>Full page</option>
+          <option value="fitWidth">Fit width</option>
+          <option value="fitHeight">Fit height</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="options-row secondary-row">
+      <div class="option wide">
+        <label for="fileNameInput">Output file name</label>
+        <input
+          type="text"
+          id="fileNameInput"
+          placeholder="images_to_pdf"
+          value="images_to_pdf"
+        />
+      </div>
+      <div class="option">
+        <label class="checkbox-label">
+          <input type="checkbox" id="autoRotate" checked />
+          Auto-rotate pages by image
+        </label>
+      </div>
+    </div>
+
+    <!-- Preview & reorder -->
+    <div class="preview-panel">
+      <p><strong>Image order & preview (before PDF):</strong></p>
+      <p class="preview-hint">
+        1️⃣ Drag / choose files ➜ 2️⃣ Thumbnails load automatically ➜
+        3️⃣ Reorder / remove images ➜ 4️⃣ Click “Convert to PDF”.
+      </p>
+      <div id="thumbList" class="thumb-list"></div>
+    </div>
+
+    <button id="convertBtn" class="primary-btn" disabled>
+      Convert to PDF
+    </button>
+
+    <p id="status" class="status"></p>
+  </div>
+
+  <!-- JSZip for reading ZIP files -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+          integrity="sha512-12IKgXwYQcLOGuzIY2htjo+CtgnPsgrafZTmuFa56xUZ3CtzYdeI+cnN2YMxLfUIDryNw4BtRzjQp2l8fGvPfg=="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer"></script>
+
+  <!-- jsPDF for creating PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+          integrity="sha512-/F4FAmM1wXoQ1F6iz4v/G7Ifp505ANoCmy0M6P4M0bN19/r1o2xXBaKu37NTcU1qgpF1N5nq4W93C+5dSpQe0g=="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
